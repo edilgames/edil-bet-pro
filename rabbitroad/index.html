@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RABBIT ROAD</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #160f08;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .rabbit-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background: #17191e;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #2b2f38;
+      border-right: 1px solid #2b2f38;
+    }
+
+    .top-strip {
+      background: #0d0f12;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #22262e;
+    }
+
+    .l-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #4b5563;
+      background: #181b20;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-bal-chip {
+      background: #181b20;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .top-bal-chip span.br {
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    /* Stage */
+    .earth-stage {
+      position: relative;
+      height: 470px;
+      background: linear-gradient(180deg, #d99b26 0%, #c4841b 55%, #a86b12 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    .rabbit-logo {
+      font-size: 1.12rem;
+      font-weight: 900;
+      line-height: 0.98;
+      color: #ffffff;
+      text-shadow: 0 2px 0 #7c2d12, -1px -1px 0 #7c2d12, 1px -1px 0 #7c2d12, -1px 1px 0 #7c2d12, 1px 1px 0 #7c2d12;
+      z-index: 20;
+    }
+
+    .rabbit-logo span {
+      color: #f97316;
+    }
+
+    .action-row-area {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Left rabbit facing RIGHT */
+    .left-rabbit-zone {
+      width: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 12px;
+      flex-shrink: 0;
+      z-index: 12;
+    }
+
+    .giant-rabbit-box {
+      width: 86px;
+      height: 106px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 3px solid #fed7aa;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .giant-rabbit-box.hop {
+      transform: translateY(-10px) scale(1.06);
+    }
+
+    .rabbit-face-right {
+      font-size: 2.85rem;
+      line-height: 1;
+      display: inline-block;
+      transform: scaleX(-1);
+    }
+
+    .rabbit-held-carrot {
+      font-size: 1.4rem;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    /* Wide horizontal lanes with large WR BET and large odds extending to the right */
+    .horizontal-odds-track {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 6px 8px;
+      scrollbar-width: thin;
+      scrollbar-color: #78350f #5c2d16;
+    }
+
+    .side-step-card {
+      min-width: 152px;
+      background: linear-gradient(180deg, #6e3b1e 0%, #5c2d16 55%, #4a2310 100%);
+      border: 2px solid #3b1a0a;
+      border-radius: 16px;
+      padding: 12px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .side-step-card.active-step {
+      border-color: #facc15;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
+    }
+
+    .side-step-card.cleared-step {
+      border-color: #4ade80;
+    }
+
+    .step-top-icons {
+      display: flex;
+      gap: 8px;
+      font-size: 1.15rem;
+    }
+
+    /* Large WR BET wooden fence */
+    .wr-fence {
+      width: 100%;
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      border: 2px solid #451a03;
+      border-radius: 7px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #fde68a;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Large Carrot */
+    .carrot-prop {
+      font-size: 2.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5));
+    }
+
+    /* Large Odd Signboard at the bottom of each lane */
+    .odd-signboard {
+      width: 100%;
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      border: 2px solid #451a03;
+      border-radius: 9px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #fef08a;
+      white-space: nowrap;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .side-step-card.active-step .odd-signboard {
+      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+      color: #1c1917;
+      border-color: #fef9c3;
+    }
+
+    .side-step-card.cleared-step .odd-signboard {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      color: #ffffff;
+      border-color: #bbf7d0;
+    }
+
+    /* Bottom Deck */
+    .bottom-deck {
+      background: #14171d;
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .top-deck-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .deck-box {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .deck-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+
+    .deck-val {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .cashout-box {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .cashout-box.active {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #111827;
+      border-color: #fef08a;
+    }
+
+    .main-ctrl-panel {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .side-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .side-meta.right {
+      align-items: flex-end;
+    }
+
+    .arrow-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .arrow-btn {
+      width: 26px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #2b303c;
+      color: #cbd5e1;
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .green-play-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3px solid #86efac;
+      background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a);
+      color: #ffffff;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.45);
+    }
+
+    .last-win-txt {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="rabbit-shell">
+    <header class="top-strip">
+      <div class="l-circle">L</div>
+      <div class="top-bal-chip"><span class="br">Br</span> <span id="topMiniBal">0.00</span></div>
+    </header>
+
+    <section class="earth-stage">
+      <div class="rabbit-logo">RABBIT<br /><span>ROAD</span></div>
+
+      <div class="action-row-area">
+        <div class="left-rabbit-zone">
+          <div class="giant-rabbit-box" id="giantRabbit" title="Rabbit">
+            <span class="rabbit-face-right">🐇</span>
+            <span class="rabbit-held-carrot">🥕</span>
+          </div>
+        </div>
+
+        <div class="horizontal-odds-track" id="horizontalOddsTrack"></div>
+      </div>
+    </section>
+
+    <section class="bottom-deck">
+      <div class="top-deck-row">
+        <div class="deck-box">
+          <span class="deck-lbl">BALANCE</span>
+          <span class="deck-val" id="balanceMain">0.00</span>
+        </div>
+        <button type="button" class="cashout-box" id="cashoutBtn">CASHOUT<br /><span id="cashoutSub">-</span></button>
+      </div>
+
+      <div class="main-ctrl-panel">
+        <div class="ctrl-grid">
+          <div class="side-meta">
+            <span class="deck-lbl">BET</span>
+            <span class="deck-val" id="betMain">4</span>
+          </div>
+
+          <div class="arrow-col">
+            <button type="button" class="arrow-btn" id="betUpBtn">^</button>
+            <button type="button" class="arrow-btn" id="betDownBtn">v</button>
+          </div>
+
+          <button type="button" class="green-play-btn" id="playStepBtn">▶</button>
+
+          <div class="arrow-col">
+            <button type="button" class="arrow-btn" id="diffUpBtn">^</button>
+            <button type="button" class="arrow-btn" id="diffDownBtn">v</button>
+          </div>
+
+          <div class="side-meta right">
+            <span class="deck-lbl">DIFFICULTY</span>
+            <span class="deck-val" id="diffMain">EASY</span>
+          </div>
+        </div>
+
+        <div class="last-win-txt">LAST WIN: <span id="lastWinMain">-</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var balance = 0.0;
+      var bet = 4;
+      var inRound = false;
+      var stepIdx = -1;
+      var currentOdd = 1.2;
+      var lastWin = "-";
+
+      var DIFFS = ["EASY", "MEDIUM", "HARD", "HARDCORE"];
+      var diffIdx = 0;
+
+      var ODDS_SEQUENCES = {
+        EASY: ["1.2x", "1.28x", "1.55x", "1.95x", "2.45x", "3.10x", "5.40x", "12.08x"],
+        MEDIUM: ["1.35x", "1.65x", "2.10x", "2.85x", "4.20x", "8.50x", "23.24x", "68.40x"],
+        HARD: ["1.60x", "2.30x", "3.50x", "5.80x", "11.50x", "34.00x", "148.60x", "420.50x"],
+        HARDCORE: ["1.80x", "3.20x", "6.40x", "15.00x", "65.00x", "950.00x", "379632.82x", "3608855.25x"]
+      };
+
+      function parseOddNum(str) {
+        var num = parseFloat(String(str).replace(/[^0-9.]/g, ""));
+        return isNaN(num) ? 1.0 : num;
+      }
+
+      function getDiffName() {
+        return DIFFS[diffIdx];
+      }
+
+      function getSequence() {
+        return ODDS_SEQUENCES[getDiffName()] || ODDS_SEQUENCES.EASY;
+      }
+
+      function renderHorizontalTrack() {
+        var track = document.getElementById("horizontalOddsTrack");
+        if (!track) return;
+        var seq = getSequence();
+        track.innerHTML = "";
+
+        for (var i = 0; i < seq.length; i++) {
+          var card = document.createElement("div");
+          card.className = "side-step-card";
+          if (inRound && i < stepIdx) card.classList.add("cleared-step");
+          else if (inRound && i === stepIdx) card.classList.add("active-step");
+
+          var topIcons = document.createElement("div");
+          topIcons.className = "step-top-icons";
+          topIcons.textContent = i % 2 === 0 ? "\uD83C\uDF3F \uD83D\uDC80" : "\uD83D\uDC80 \uD83C\uDF3F";
+
+          var fence = document.
+          createElement("div");
+          fence.className = "wr-fence";
+          fence.textContent = "WR BET";
+
+          var carrot = document.createElement("div");
+          carrot.className = "carrot-prop";
+          carrot.textContent = "\uD83E\uDD55";
+
+          var sign = document.createElement("div");
+          sign.className = "odd-signboard";
+          sign.textContent = seq[i];
+
+          card.appendChild(topIcons);
+          card.appendChild(fence);
+          card.appendChild(carrot);
+          card.appendChild(sign);
+          track.appendChild(card);
+        }
+      }
+
+      function syncRabbitUI() {
+        var seq = getSequence();
+        document.getElementById("topMiniBal").textContent = balance.toFixed(2);
+        document.getElementById("balanceMain").textContent = balance.toFixed(2);
+        document.getElementById("betMain").textContent = String(bet);
+        document.getElementById("diffMain").textContent = getDiffName();
+        document.getElementById("lastWinMain").textContent = lastWin;
+
+        renderHorizontalTrack();
+
+        var coBtn = document.getElementById("cashoutBtn");
+        var coSub = document.getElementById("cashoutSub");
+        if (inRound && stepIdx >= 0) {
+          coBtn.classList.add("active");
+          coSub.textContent = (bet * Math.min(100000, currentOdd)).toFixed(2) + " ETB";
+        } else {
+          coBtn.classList.remove("active");
+          coSub.textContent = "-";
+        }
+      }
+
+      function changeBet(delta) {
+        if (inRound) return;
+        bet = Math.max(2, Math.min(500, bet + delta));
+        syncRabbitUI();
+      }
+
+      function changeDiff(delta) {
+        if (inRound) return;
+        diffIdx = (diffIdx + delta + DIFFS.length) % DIFFS.length;
+        syncRabbitUI();
+      }
+
+      function hopRabbit() {
+        var spr = document.getElementById("giantRabbit");
+        if (!spr) return;
+        spr.classList.add("hop");
+        setTimeout(function () {
+          spr.classList.remove("hop");
+        }, 200);
+      }
+
+      function onPlayOrStep() {
+        var seq = getSequence();
+        var diff = getDiffName();
+
+        if (!inRound) {
+          if (bet > balance) {
+            lastWin = "0.00";
+            syncRabbitUI();
+            return;
+          }
+          balance = Number((balance - bet).toFixed(2));
+          inRound = true;
+          stepIdx = 0;
+          currentOdd = parseOddNum(seq[0]);
+          hopRabbit();
+          syncRabbitUI();
+          return;
+        }
+
+        var skullChance = diff === "EASY" ? 0.15 : diff === "MEDIUM" ? 0.26 : diff === "HARD" ? 0.36 : 0.46;
+        if (Math.random() < skullChance) {
+          inRound = false;
+          stepIdx = -1;
+          lastWin = "0.00";
+          hopRabbit();
+          syncRabbitUI();
+          return;
+        }
+
+        stepIdx += 1;
+        hopRabbit();
+
+        if (stepIdx < seq.length) {
+          currentOdd = parseOddNum(seq[stepIdx]);
+          syncRabbitUI();
+        } else {
+          currentOdd = parseOddNum(seq[seq.length - 1]);
+          var fullPayout = Number((bet * Math.min(100000, currentOdd)).toFixed(2));
+          balance = Number((balance + fullPayout).toFixed(2));
+          lastWin = fullPayout.toFixed(2);
+          inRound = false;
+          stepIdx = -1;
+          syncRabbitUI();
+        }
+      }
+
+      function onCashout() {
+        if (!inRound || stepIdx < 0) return;
+        var winVal = Number((bet * Math.min(100000, currentOdd)).toFixed(2));
+        balance = Number((balance + winVal).toFixed(2));
+        lastWin = winVal.toFixed(2);
+        inRound = false;
+        stepIdx = -1;
+        syncRabbitUI();
+      }
+
+      document.getElementById("betUpBtn").addEventListener("click", function () { changeBet(2); });
+      document.getElementById("betDownBtn").addEventListener("click", function () { changeBet(-2); });
+      document.getElementById("diffUpBtn").addEventListener("click", function () { changeDiff(1); });
+      document.getElementById("diffDownBtn").addEventListener("click", function () { changeDiff(-1); });
+      document.getElementById("playStepBtn").
+      addEventListener("click", onPlayOrStep);
+      document.getElementById("cashoutBtn").addEventListener("click", onCashout);
+      document.getElementById("giantRabbit").addEventListener("click", hopRabbit);
+
+      syncRabbitUI();
+    })();
+  </script>
+</body>
+</html>
